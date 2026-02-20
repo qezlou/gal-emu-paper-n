@@ -1,0 +1,48 @@
+\begin{thebibliography}{1}
+
+\bibitem{yang2025matter}
+Cheng-Zong Yang, Robert~E Smith, et~al.
+\newblock Matter power spectrum emulator for f(r) modified gravity cosmologies.
+\newblock {\em arXiv preprint arXiv:2501.xxxxx}, 2025.
+
+\bibitem{kennedy2000predicting}
+Marc~C Kennedy and Anthony O'Hagan.
+\newblock Predicting the output from a complex computer code when fast approximations are available.
+\newblock {\em Biometrika}, 87(1):1--13, 2000.
+
+\bibitem{ho2021enabling}
+Ming-Feng Ho, Markus~Michael Rau, Michelle Ntampaka, Simeon Bird, Scott Kenyon, et~al.
+\newblock Enabling dark energy science with deep generative models of galaxy clustering.
+\newblock {\em The Astrophysical Journal}, 908(2):204, 2021.
+
+\bibitem{VGP-Hensman2013}
+James {Hensman}, Nicolo {Fusi}, and Neil~D. {Lawrence}.
+\newblock {Gaussian Processes for Big Data}.
+\newblock {\em arXiv e-prints}, page arXiv:1309.6835, September 2013.
+
+\bibitem{Coregionalization-Bonilla07}
+Edwin~V Bonilla, Kian Chai, and Christopher Williams.
+\newblock Multi-task gaussian process prediction.
+\newblock In J.~Platt, D.~Koller, Y.~Singer, and S.~Roweis, editors, {\em Advances in Neural Information Processing Systems}, volume~20. Curran Associates, Inc., 2007.
+
+\bibitem{landy1993bias}
+Stephen~D Landy and Alexander~S Szalay.
+\newblock Bias and variance of angular correlation functions.
+\newblock {\em The Astrophysical Journal}, 412:64--71, 1993.
+
+\bibitem{navarro1997universal}
+Julio~F Navarro, Carlos~S Frenk, and Simon~DM White.
+\newblock A universal density profile from hierarchical clustering.
+\newblock {\em The Astrophysical Journal}, 490(2):493, 1997.
+
+\bibitem{colossus}
+Benedikt Diemer.
+\newblock Colossus: A python toolkit for cosmology, large-scale structure, and dark matter halos.
+\newblock {\em The Astrophysical Journal Supplement Series}, 239(2):35, 2018.
+
+\bibitem{mcfit}
+Zhen Ding.
+\newblock mcfit: Multiplicatively convolutional fast integral transforms.
+\newblock \url{https://github.com/eelregit/mcfit}, 2020.
+
+\end{thebibliography}

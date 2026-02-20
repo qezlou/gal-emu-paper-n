@@ -1,0 +1,805 @@
+\documentclass[a4paper,11pt]{article}
+\pdfoutput=1 % if your are submitting a pdflatex (i.e. if you have
+             % images in pdf, png or jpg format)
+
+\usepackage{jcappub} % for details on the use of the package, please
+                     % see the JCAP-author-manual
+
+\usepackage[T1]{fontenc} % if needed
+\usepackage{subcaption}
+
+\newcommand{\Lya}{Ly-$\alpha\;$}
+\newcommand{\Msun}{\, h^{-1} {\rm M}_{\odot}}
+\newcommand{\NHunit}{cm$^{-2}$}
+\newcommand{\sLLS}{\sigma_\mathrm{LLS}}
+\newcommand{\Mpc}{\,\mathrm{Mpc}}
+\newcommand{\cMpch}{\, h^{-1} \mathrm{cMpc}}
+\newcommand{\ckpch}{\, h^{-1}\mathrm{ckpc}}
+\newcommand{\hMpc}{\, h \mathrm{Mpc}^{-1}}
+\newcommand{\kms}{km~s^{-1}}
+\newcommand{\gadget}{{\small GADGET\,}}
+\newcommand{\cloudy}{{\small CLOUDY\,}}
+\newcommand{\arepo}{{\small AREPO\,}}
+\newcommand{\NHI}{N_\mathrm{HI}}
+\newcommand{\Mth}{M_{th}}
+
+%% cosmo params
+\newcommand{\omm}{\Omega_m}
+\newcommand{\omb}{\Omega_b}
+\newcommand{\h}{h}
+\newcommand{\As}{A_s}
+\newcommand{\ns}{n_s}
+\newcommand{\alphas}{\alpha_s}
+\newcommand{\wzero}{w_0}
+\newcommand{\wa}{w_a}
+\newcommand{\Nur}{N_{ur}}
+%\newcommand{\al_s}{\alpha_{s}}
+\newcommand{\numass}{\sum{M_{\nu}}}
+\newcommand{\todo}[1]{{\color{red}[ToDO: #1]}}
+\newcommand{\comment}[1]{{\color{red}[ToDO: #1]}}
+\newcommand{\jbm}[1]{{\color{blue}[JBM: #1]}}
+% Statistics
+\newcommand{\hmf}{\mathrm{dn/d\log(M)}}
+\newcommand{\pgg}{\mathrm{P_{gg}(k)}}
+\newcommand{\xigg}{\mathrm{\xi_{gg}(r)}}
+\newcommand{\phh}{\mathrm{P_{hh}(k)}}
+
+%% Emulator acronyms
+\newcommand{\hmfemu}{\texttt{HMF-emu}}
+\newcommand{\phhemu}{\texttt{halo-halo-emu}}
+\newcommand{\pggemu}{\texttt{gal-power-emu}}
+\newcommand{\xiggemu}{\texttt{gal-corr-emu}}
+
+
+
+
+\newcommand\smallfont{\fontsize{4pt}{4pt}\selectfont}
+
+\title{\boldmath \texttt{GOKU-gal}: A cosmological emulator for emission-line galaxy clustering }
+
+
+%% %simple case: 2 authors, same institution
+%% \author{A. Uthor}
+%% \author{and A. Nother Author}
+%% \affiliation{Institution,\\Address, Country}
+
+% more complex case: 4 authors, 3 institutions, 2 footnotes
+\author[a,b,1]{Mahdi Qezlou,\note{Corresponding author.}}
+\author[c]{Yanhui Yang}
+\author[a,2]{Ming-Feng Ho}
+\author[a,2]{Simeon Bird}
+\author[a,2]{Julian Munoz}
+\author[a,2]{Karl Gebhardt}
+\author[a,2]{Arya Farahi}
+
+% The "\note" macro will give a warning: "Ignoring empty anchor..."
+% you can safely ignore it.
+
+\affiliation[a]{One University,\\some-street, Country}
+\affiliation[b]{Another University,\\different-address, Country}
+\affiliation[c]{A School for Advanced Studies,\\some-location, Country}
+
+% e-mail addresses: one for each author, in the same order as the authors
+\emailAdd{first@one.univ}
+\emailAdd{second@asas.edu}
+\emailAdd{third@one.univ}
+\emailAdd{fourth@one.univ}
+
+
+
+
+\abstract{We present a cosmological emulator for modeling the full-shape galaxy clustering of emission 
+line galaxies across redshifts  $z = 0$ to $z = 4$, spanning a 10-dimensional cosmological parameter 
+space: $(\Omega_m, \Omega_b, h, A_s, n_s, \alpha_s, w_0, w_a, N_{\mathrm{ur}}, m_{\nu})$. Using the 
+\texttt{Goku} simulation suite, designed with sufficient resolution to resolve host halos down to $10^{11}  
+\Msun$ at cosmic noon ($z \sim 2$), we train a multifidelity Stochastic Variational Gaussian Process (MF-SVGP) 
+emulator to predict halo mass functions and galaxy clustering observables relevant to surveys like HETDEX and DESI. 
+The emulator achieves percent-level accuracy for the halo mass function over $10^{11.0}$–$10^{13.5} , \Msun$ 
+and for the galaxy-galaxy correlation function $\xi_{gg}(r)$ at scales $r < 60 , \mathrm{cMpc}/h$ at z=0, enabling efficient 
+cosmological inference on non-linear scales. The full emulator and supporting code are publicly available on our 
+\texttt{GitHub} repository.}
+
+
+
+\begin{document}
+
+\maketitle
+
+\flushbottom
+
+\section{Introduction}
+\label{sec:intro}
+
+
+\section{Simulations}
+\label{sec:simulations}
+
+Goku simulation suite (\cite{yang2025matter}) cosnsists of 36 High Fidelity (HF) N-Body simulations 
+with box sizes of $L = 1 \, \mathrm{Gpc}/h$ and $3000^3$ particles which are designed to robustly 
+sample non-linear matter density field on small and large scales. The more aboundant low fidelity
+simulations are designed to representively sample a 10-dimensional cosmological parameter space. The 2500
+Low Fidelity simulations designed in two classes of L1 and L2 explore the cosmological parameter space with different
+sampling strategies, and with different box sizes and particle numbers. The L1 tier, with box sizes 
+of $L = 1 \, \mathrm{Gpc}/h$ and $3000^3$ particles, explores the larger scales of matter clustering, 
+while the L2 tier, with box sizes of $L = 250 \, \mathrm{Mpc}/h$ and $1000^3$ particles, 
+focuses on the smaller scales. In this work, we use only the L2 tier for training our halo
+mass function and halo clustering emulators, as these summary statistics are more sensitive to 
+the small-scale matter distribution. The L1 tier is however used in (Yang+25) for emulating the 
+matter power spectrum.
+
+The initial conditions for all simulations are sampled from the transfer function and matter power spectrum
+generated by \texttt{CLASS} at $z=99$ and evaluated at 10-dimensional cosmological parameter space. The initial dispalcements of particle postiions and velocities are 
+calculated with first-order Lagrangian perturbation theory. The same seed is used for IC generation, so 
+that paired and fixed initial conditions are used to suppress cosmic variance in the summary statistics.
+\todo{Haven't used P+F pairs yet}. The particles are evolved to $z=0$
+with the massively-parallel verion of \texttt{GADGET} code, \texttt{MP-GADGET}. For furthur
+details about the simulation suite, including sampling strategy, and numerical parameters, 
+refer to \cite{yang2025matter}.
+
+
+We identify halos using the Friends-of-Friends (FoF) algorithm and assign to each halo its corresponding virial mass. 
+The minimum resolved halo mass in our simulations is $M_{\mathrm{min}} = 10^{11} , \mathrm{M_\odot}/h$, which typically 
+contains between $N_p = 25$ and $45$ particles, depending on the cosmological parameters. This variation arises because
+the particle mass differs slightly between cosmologies, as we vary the cosmic mean density while holding the number density 
+of simulation particles fixed. Our comparison between the FOF halo mass function and the central galaxies
+found with subhalo finders such as \texttt{SubFind} shows good agreement and any potential 
+differences are likely absorbed in the halo occupation distribution (HOD) parameters when 
+we populate halos with galaxies. While we use FOF halos to emulate their mass function and 
+the galaxy clustering, the satellite halos are incorporated through analytical terms in 
+the halo-halo powerspectrum (Section \ref{sec:galaxy-clustering}). Figure \ref{fig:hmf-l2-vs-hf}
+illustrates the halo mass function measured from the L2 and HF simulations for the same cosmologies 
+at two representative redshifts, $z=0.5$ and $z=2.5$. The two simulations show excellent agreement,
+and the of our multi-fidelity strategy is to leverage the complementary strengths of the HF and L2.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/hmf_l2_vs_hf_comparison.pdf}
+\caption{
+Comparison of the halo mass function between low-fidelity (L2) and high-fidelity (HF) simulations 
+for the same cosmology at redshifts $z = 9, 4, 3, 2.5, 2, 1, 0.5,$ and $0$. The two simulations 
+show excellent agreement, particularly at lower redshifts. The HF runs, with larger box sizes, robustly 
+sample high-mass halos, while the smaller L2 boxes lead to missing bins (replaced with $\Phi(M) = 10^{-7}$). 
+Consequently, we impose an upper mass limit of $\log_{10}(M/\Msun) = 12.5$ for training the halo mass function 
+emulator.}
+\label{fig:hmf-l2-vs-hf}
+\end{figure}
+
+\section{Emulation Techniques}
+\label{sec:emulation-tech}
+
+\subsection{Multifidelity SVGP}
+\label{sec:mf-svgp}
+
+To emulate the response of the halo mass function and galaxy clustering to cosmological parameters, we construct a multifidelity Stochastic Variational 
+Gaussian Process emulator, hereafter \texttt{MF-SVGP}. This multifidelity Gaussian Process (GP) framework leverages a suite of low-fidelity (LF) simulations 
+to interpolate the response across cosmological parameter space, and subsequently uses high-fidelity (HF) simulations to correct systematic deviations in the 
+LF predictions \citep{kennedy2000predicting, ho2021enabling}. The HF correction can be modeled either linearly or non-linearly. In this work, we adopt a linear 
+correction, which we found to reduce overfitting and yield better performance as measured by cross-validation error.
+
+The multifidelity GP formulation can be expressed as:
+
+\begin{equation}
+\label{eq:mf-emu}
+f_{\mathrm{HF}}(\boldsymbol{\theta}) = \rho f_{\mathrm{low}}(\boldsymbol{\theta}) + \delta(\boldsymbol{\theta}),
+\end{equation}
+
+where $f_{\mathrm{low}}(\boldsymbol{\theta})$ and $\delta(\boldsymbol{\theta})$ are independent GPs with kernels $K_{LF}$ and $K_{\delta}$, 
+respectively, and $\rho$ is a multiplicative correction factor. The first term interpolates the LF simulation outputs, while the second term accounts 
+for the residual discrepancies after rescaling by $\rho$. Equation~\ref{eq:mf-emu} thus corresponds to a composite GP kernel, denoted $K_{\mathrm{lin,MF}}$ 
+\citep{kennedy2000predicting}.
+
+Assuming the inputs to the LF and HF simulations are ordered as $\boldsymbol{\theta} = [\boldsymbol{\theta}_L, \boldsymbol{\theta}_H]$, 
+the composite kernel takes the form:
+
+\begin{equation}
+\label{eq:lin-gp-kernel}
+K_{\mathrm{lin,MF}}(\boldsymbol{\theta}, \boldsymbol{\theta}’) =
+\begin{bmatrix}
+K_{LL}(\boldsymbol{\theta}_L, \boldsymbol{\theta}’_L) & K_{LH}(\boldsymbol{\theta}_L, \boldsymbol{\theta}’_H) \\
+K_{HL}(\boldsymbol{\theta}_H, \boldsymbol{\theta}’_L) & K_{HH}(\boldsymbol{\theta}_H, \boldsymbol{\theta}’_H)
+\end{bmatrix},
+\end{equation}
+
+with the kernel blocks defined as:
+
+\begin{eqnarray}
+    K_{LL}(\mathbf{\theta}_{L}, \mathbf{\theta}'_{L}) &=&  K_{LF}(\mathbf{\theta}_{L}, \mathbf{\theta}'_{L}) \\
+    K_{LH}(\mathbf{\theta}_{L}, \mathbf{\theta}'_{H}) &=& \rho K_{LF}(\mathbf{\theta}_{L}, \mathbf{\theta}'_{H}) \\
+    K_{HL}(\mathbf{\theta}'_{H}, \mathbf{\theta}_{L}) &=& \rho K_{LF}(\mathbf{\theta}'_{H}, \mathbf{\theta}_{L}) \\
+    K_{HH}(\mathbf{\theta}'_{H}, \mathbf{\theta}'_{H}) &=& \rho^2 K_{LF}(\mathbf{\theta}'_{H}, \mathbf{\theta}_{H}) 
+                                        K_{\delta}(\mathbf{\theta}'_{H}, \mathbf{\theta}'_{H})
+\end{eqnarray}
+
+We choose the Radial Basis Function (RBF) kernel for both $K_{LF}$ and $K_{\delta}$. To account for varying sensitivity to 
+different cosmological parameters, we adopt an Automatic Relevance Determination (ARD) version of the RBF kernel, allowing 
+the length scale to vary across dimensions. These kernel hyperparameters and the $\rho$ factor are jointly optimized using
+the LF/HF training datasets.\\
+
+The goal of the emulator is to estimate the predictive distribution of the function at a new cosmological parameter point x, i.e. $P(f_x | Y)$, 
+where Y represents the training outputs. Direct GP regression scales cubically with the number of training points, $\mathcal{O}(N_{\text{sim}}^3)$, 
+which becomes prohibitive for $N_{\text{sim}} \sim 1300$. To address this, we employ the  Sparse Variational Gaussian Process (SVGP) framework 
+\citep{VGP-Hensman2013} and (Ho et al.), which approximates the full posterior, approximates the posterior using a smaller set of inducing points 
+$\{\mathbf{z}_i\}_{i=1}^M$, where $M \ll N_{\text{sim}}$:
+\begin{eqnarray}
+    p(f_x | Y) = \int P(f_x | u) p(u | Y) du &\simeq& \int P(f_x | u) q(u) du
+\end{eqnarray}
+
+where the inducing variables $u = f(z)$ are evaluated only at the inducing points. Since the true posterior $P(\mathbf{u} | Y)$ is 
+intractable, it is approximated by a variational distribution $q(\mathbf{u}) = \mathcal{N}(\mathbf{m}, \mathbf{S})$, where 
+$\mathbf{m}$ and $\mathbf{S}$ are learned during training. The first term in the Equation above
+is the conditional Gaussian distribution from the GP prior in equation \ref{eq:lin-gp-kernel}:
+
+\begin{equation}
+    P(f_x | u) = \mathcal{N}(\mu = K_{xz}K_{zz}^{-1}u , C= K_{xx} - K_{xz} K_{zz}^{-1}K_{zx})
+\end{equation}
+
+
+We choose the inducing points with Kmeans clustering on the input training points , i.e. L2 and HF simulation, as suggested in 
+(Ho et al. in prep). The computational cost of SVGP for each output dimension, i.e. the mass bins of the halo mass function, is 
+now significantly reduced $\mathcal{O}(N^3) \to \mathcal{O}(N \times M^2 + M^3)$ with $M \ll N_{sim}$, enabling faster evaluation during training and inference.
+\\
+
+To emulate observables like galaxy clustering over different host halo masses and radial bins, we must predict multiple 
+correlated outputs. This motivates the use of coregionalization, a technique in multi-output GP modeling that exploits 
+correlations between related observables \citep{Coregionalization-Bonilla07}. In our context, outputs such as the halo mass 
+function and galaxy clustering across different masses are expected to be correlated (see Figure~X). By modeling them jointly, 
+we improve both predictive accuracy and uncertainty estimates.
+
+Coregionalization can be understood analogously to Principal Component Analysis (PCA), wherein the outputs are linearly 
+transformed into a lower-dimensional latent space:
+
+\begin{equation}
+    \mathbf{Y_{latent}} = \mathbf{W} \mathbf{Y_{orig}} 
+    \label{eq:lin-coreg}
+\end{equation}
+
+The key distinction from standard PCA lies in the treatment of the projection matrix $\mathbf{W}$. In our framework, 
+$\mathbf{W}$ is a learnable weight matrix, optimized jointly during the full training process of the \texttt{MF-SVGP} 
+emulator. In contrast, PCA determines the projection directions in an unsupervised, fixed manner prior to model training. 
+We train a separate \texttt{MF-SVGP} emulator for each latent dimension. The dimensionality of the latent space is selected 
+empirically and independently for the halo mass function and halo clustering tasks.
+
+In \texttt{SVGP}, the training objective is the negative Evidence Lower Bound (ELBO), which is minimized 
+to improve the variational inference of the true posterior:
+
+\begin{equation}
+    \label{eq-elbo}
+    \mathcal{L}_{\text{SVGP}} = -ELBO = - (\sum_{i=1}^{N_{sim}} \mathbb{E}_{q(f_i)}[\log p(y_i|f_i)] - \beta D_{\text{KL}}(q(\mathbf{u}) \| p(\mathbf{u})))
+\end{equation}
+
+The first term in the ELBO is the expected log-likelihood, which encourages the model to accurately reconstruct the 
+observed outputs $y_i$ given the underlying true function values $f_i$. The expectation is taken with respect to the variational 
+marginal distribution over the conditional GP prior, i.e., \\
+\begin{equation}
+    q(f_i) = \int p(f_i \mid \mathbf{u})\, q(\mathbf{u})\, d\mathbf{u}.
+\end{equation}
+
+The second term in the ELBO is the KL divergence between the variational distribution $q(\mathbf{u})$ and the 
+prior $p(\mathbf{u})$, which acts as a regularizer and constrains model complexity with a Lagrange multiplier $\beta$. 
+During training, we expect increasing ELBO, corresponding to an improvement in the reconstruction capability (larger likelihood) 
+and relatively simplified model.
+
+
+A full list of the hyperparameters to be trained are listed on Table \ref{tab:mf-svgp-hyperparams}. The dimensionality of the latent space, $L$, the output
+space, $M_{out}$ are specific to the summary statistics used, halo mass function or halo-halo clustering.\\
+
+An additional key feature of our framework  is the use of a heteroscedastic likelihood in ELBO, equation \ref{eq-elbo}.
+Given that dark matter halos are discrete tracers of the  underlying matter field, both the mass function 
+and clustering statistics are affected by sampling variance—particularly in the LF simulations, which have 
+smaller volumes. To capture these variations, we assign bin-dependent uncertainties to the simulated observables:
+
+\begin{equation}
+    \log p(y_i|f_i) = -\frac{1}{2\sigma_{eff}^2} (y_i - f_i)^2 - \frac{1}{2} \log(2\pi\sigma_{eff}^2)
+\end{equation}
+
+where the effective uncertainty is the quadrature sum of our prior for any particular summary statistics, 
+halos mass function or galaxy clustering, and a learnable overall uncertainty term: 
+\begin{equation}
+    \sigma_{eff} = \sqrt{\sigma_{prior}^2 + \sigma_{learnable}^2}
+\end{equation}
+
+
+We observe that incorporating heteroscedasticity significantly improves emulator performance, particularly by 
+down-weighting simulations with noisy clustering due to lower amplitudes at large radii and masses.
+
+
+A complete implementation of this \texttt{Heteroscedastic MF-SVGP} framework is available at 
+\texttt{[GitHub Link]}. Implementations for both the halo (galaxy) mass function and clustering 
+emulators can be found at \texttt{[GitHub Link]}.
+
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|p{4cm}|p{2.5cm}|p{3.8cm}|p{3.2cm}|p{3.5cm}|p{2.2cm}|}
+\hline
+\textbf{HF Model:} \newline $f_{\mathrm{HF}}(\theta) = \rho f_{\mathrm{LF}}(\theta) + \delta(\theta)$ &
+\textbf{LF Kernel} \newline ($K_{\mathrm{LF}}$) & 
+\textbf{Correction Kernel} \newline ($K_\delta$) & 
+\textbf{Variational Dist.} \newline $q(u) \sim \mathcal{N}(m, s)$ & 
+\textbf{Latent Projection} \newline $\mathbf{Y}_{\mathrm{latent}} = \mathbf{W} \mathbf{Y}_{\mathrm{orig}}$ &
+\textbf{likelihood noise} \newline $\mathcal{L} \sim exp((d-m)/\sigma)$\\
+\hline
+$\boldsymbol{\rho} \in \mathbb{R}^{L \times N_{\mathrm{out}}}$ & 
+$\boldsymbol{\ell} \in \mathbb{R}^{N_p \times L}$ \newline $\boldsymbol{\sigma} \in \mathbb{R}^{N_p \times L}$ & 
+$\boldsymbol{\ell} \in \mathbb{R}^{N_p \times L}$ \newline $\boldsymbol{\sigma} \in \mathbb{R}^{N_p \times L}$ & 
+$\boldsymbol{m} \in \mathbb{R}^{M \times L}$ \newline $\boldsymbol{s} \in \mathbb{R}^{M \times L}$ & 
+$\mathbf{W} \in \mathbb{R}^{L \times N_{\mathrm{out}}}$  &
+$\sigma \in \mathbb{R}$\\
+\hline
+\end{tabular}%
+}
+\caption{
+Trained hyperparameters in the MF-SVGP emulator. $N_p$: dimensionality of the cosmological parameter space (i.e., $10$); $L$: latent space dimensionality; $N_{\mathrm{out}}$: output dimensionality (e.g., number of mass bins in the halo mass function); $M$: number of inducing points.
+}
+\label{tab:mf-svgp-hyperparams}
+\end{table}
+
+
+\section{Emulated Summary Statistics}
+\subsection{Halo mass function}
+\label{sec:halo-mass-function}
+
+
+
+The halo mass function (HMF) is computed for both the L2 and HF fidelities of the \texttt{Goku} simulation suite. 
+These two fidelities share the same particle mass resolution and thus resolve comparable halo populations above 
+$M > 10^{11}\Msun$. However, the larger box size of the HF simulations enables a robust measurement of the 
+HMF at the high-mass end (Figure \ref{fig:hmf-l2-vs-hf}). 
+Our multi-fidelity strategy leverages the complementary strengths of the HF and L2 simulations—namely, 
+the abundance of the L2 simulations spanning accross cosmologies and better matter sampling
+of the HF simulations—to improve the overall fidelity  and reliability of the emulated HMF. 
+The HMF is evaluated on a uniformly spaced logarithmic mass grid 
+spanning $\log_{10}(M/\Msun) = 11.1$ to $13.5$ in steps of 0.1 dex.
+
+We use the entire suire of L2 and HF simulated halo mass functions as training data for 
+the \texttt{mf-SVGP} emulator, \hmfemu. Given that the output dimensionality (i.e., the number of mass bins) 
+is already modest, with $N_\mathrm{output} = 24$, we apply only a slight dimensionality reduction to a latent 
+space of $L = 14$ dimensions for the mean function and $L=10$ for the aleatoric uncertainty 
+discussed in \ref{sec:mf-svgp}. We adopt $M = 500$ inducing points to ensure computationally efficient training. 
+
+
+We find out that the irreducibale intrinstic (aleatoric) uncertainties in simulating halo mass function is cosmological dependent.
+The simplest explanation such as Poisson noise due to finite box size does not fully explain the observed variance 
+across different simulated halo mass fucntions. Failure in proepr modeling of this intrinstic uncertainty can lead 
+to biased prediction. Therefore, we include a second $\mathcal{GP}$ to model this intrinsic uncertainty:
+arising from cosmic variance, we include Poisson noise in each mass bin, given by
+\begin{equation}
+\Phi(M_h, \theta) = \mathcal{N}(f(\theta), \epsilon(\theta))
+\end{equation}
+
+in which $f(x)$ and $\epsilon$ and seperate $\mathcal{GP}$s. No prior assumption about the uncertainty model is made.
+Through experimenttion, we find compound kernels consisting of a \texttt{Matern32} and \texttt{Mater52} for both
+$f(\theta)$ and $\epsilon(\theta)$ provide a lower validatriomn error. EAch of these kernel components captures
+short and long-range halo counts correlation accross the cosmological parameter space. \todo{Check if I still use Heteroscedastic likelihood here.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/flowchart.pdf}
+\caption{The structure of \texttt{GOKU-gal} emulator framework.}
+\label{fig:flowchart}
+\end{figure}
+
+\subsection{Halo clustering}
+\label{sec:sim-halo-clustering}
+In this section, we describe the methods used to estimate halo clustering across both small and large scales. 
+The halo samples are drawn from Friends-of-Friends (FOF) catalogs, where the real-space position of each halo 
+is defined by its \texttt{MassCenter}, and the redshift-space position is computed using the \texttt{MassCenterVelocity} 
+to incorporate redshift-space distortion (RSD) effects. We treat the small- and large-scale clustering separately, 
+as each regime benefits from distinct computational approaches optimized for efficiency and accuracy.
+
+\subsubsection{Small-scales, \texorpdfstring{$r < 60\,\mathrm{cMpc}/h$}{r > 60 cMpc/h}}
+Accurate estimation of halo clustering on small scales ($r < 60 , \mathrm{cMpc}/h$) 
+requires direct pair counting between halo populations. On these scales, traditional power spectrum 
+estimators become unreliable due to aliasing artifacts introduced by the finite voxel size used in 
+constructing the density field. This aliasing contaminates modes up to several times the voxel scale, 
+making real-space approaches preferable.
+
+To address this, we compute the real-space halo–halo correlation function $\xi_{hh}(r; M_1, M_2)$ via direct pair 
+counting, using the Landy–Szalay estimator \citep{landy1993bias}:
+\begin{equation}
+    \xi_{hh}(r; M_1, M_2) = \frac{DD - 2 DR + RR}{RR}
+\end{equation}
+
+where $DD$, $DR$, and $RR$ are the pair counts among the data–data, data–random, and random–random 
+catalogs, respectively. This estimator is robust against shot noise and avoids the voxelization issues 
+inherent in Fourier-based methods.
+
+The smooth dependence of the correlation function on both mass and radius enables us to apply cubic spline interpolation
+ across the mass threshold dimension at each radial bin. This results in a continuous and differentiable function 
+ $\xi_{hh}(r; M_{th,1}, M_{th,2})$ suitable for further analysis. We compute the correlation function for 
+ all $\sim 1200$ low-fidelity (L2) simulations in \texttt{GOKU} suite, and all 36 high-fidelity (HF) simulations. 
+ Among the correlation functions for the L2 simulations, some miss pair counts at very large or small scales due 
+ to cosmic variance. If these missing bins are less than $25\%$ of the total bins, we use the cubic spline interpolated
+ values and assign a large uncertainties to those bins; however, we found 150 simulations with insufficient 
+ statistics for reliable clustering measurements especially for more massive halos. These simulations
+ often correspond to extreme cosmological parameters with sparse sampling of halos. We exclude these from the 
+ training set. However, we postpone more frugal approaches to data augmentation for these cases, so the maximal 
+ information is extracted. \comment{I have an idea for the next paper.} 
+
+Using the computed correlation functions we train an \texttt{MF-SVGP} emulator, section \ref{sec:mf-svgp}, 
+to predict $\xi_{hh}(r; M_{th,1}, M_{th,2})$ at any point in the $N_p = 10$D cosmological parameter space. 
+The output dimensionality is determined by the number of 
+radial bins, and the mass-pairs $(M_{th1}, M_{th2})$. We chose 26 equally-spaced radial bins in the log-space within 
+$(0.2, 50) \cMpch$ and 14 mass bins in the range $[10^{11}, 10^{15}] \, M_\odot/h$ with $0.1$ dex increments, hence
+105 mass-pairs. This corresponds to a very large output dimension of 2730. Adopting the coregionalization technique
+described in \ref{sec:mf-svgp}, we reduce the output dimensionality to a latent space of $L=40$ dimensions, which we found
+sufficient for capturing the underlying covariance in the data (See Appendix \todo{Add the figure showing the structure in
+the covariance matrix.}). Similar to \hmfemu, we use $M=500$ inducing points for an efficient training. 
+
+\todo{I have only inflated the uncertainty for missing bins for $\xi_{gg}$, I should do what I say here.}
+
+
+% \subsubsection{large-scales, \texorpdfstring{$r > 60\,\mathrm{cMpc}/h$}{r > 60 cMpc/h}}
+% \todo{Not sure if we should include this section.}
+% \jbm{why not?}
+
+% At larger scales, the cosmic variance on the clustering of the discrete sources such as halos due to limited box size, in particular the L2 fidelity, is significant. The clustering at larger scales is expected to 
+% be close to the linear theory except that the tracers are biased and possibly in a scale-dependent manner. We learn this bias through a scale-dependent propagator, formally defined as \citep{crocce2006transients}:
+
+% \begin{equation}
+%     \left\langle \frac{\partial \Phi_{\alpha, \mathbf{k}}}{\partial \delta_{\text{init}, {\mathbf{k}'}}} \right\rangle = \delta_D^3(\mathbf{k} - {\mathbf{k}'})\, G_{\alpha}(\mathbf{k})
+% \end{equation}
+
+% where the $\Phi_a$ is density or velocity field and $\delta_{init}(k)$ represents the density field at the initial condition, $z=99$. The propagator, $G(k)$ 
+% expresses evolution in the matter perturbation from the initial conditions to the redshift of interest. With Gaussian initial conditions, it can be shown that 
+% $G(k)$ has a Gaussian profile where the variance is obtained from the rms of the Zeldovich displacement field \citep{crocce2006transients}:
+% \begin{equation}
+%     \label{eq:Zeldovich-rms}
+%     \sigma_d^2 = \frac{1}{6 \pi^2} \int P_{lin}(k;z) \, dk
+% \end{equation}
+
+% We parametrize the deviation form the pure Gaussian field through a purtabative expantion of the propagator as suggested in DarkkQuest:
+
+% \begin{equation}
+%     \label{eq:gaussian-propagator}
+%     G_{a}(\mathbf{k}) = \exp\left(-\frac{1}{2} \sigma_d^2 k^2\right) \left(g_0 + g_2 k^2 + g_4 k^4\right)
+% \end{equation}
+
+% where $g_0$ can be interpreted as a form of linear bias, while $g_2$ and $g_4$ control the shape of the deviation from Gaussianity. From peturbation theory,
+% the leading term in the cross correlations between two fields can be expressed as $ G_{a} G_{b} P_{\text{init, lin}}(k)$. To estimate propagator for 
+% the simulated halos with mass threshold above $\Mth$ at each simulation, $G_{h, M}(k)$, we compute the cross correlation between the halo overdensity and the initial matter overdensity field 
+% used to run same simulation:
+% \begin{equation}
+%     G_{\Mth}(k) = \frac{ P_{\Mth \times \text{init}}(\mathbf{k})}{P_{\text{init}}(\mathbf{k})}
+% \end{equation}
+% After computing $G(h, M)$ for all mass thresholds in all L2 and HF simulations, we fit the parameters of the propagator, $g_0$, $g_2$, and $g_4$ 
+% (\ref{eq:gaussian-propagator} and \ref{eq:Zeldovich-rms}) on 20 mass bins of $M_h = [10^{11.0}, 10^{12.3}]$ with increments of $0.05 \ \text{dex}$. Similarly
+% to the previous sections, we use cubic spline interpolation to obtain the propagator at any mass threshold. The initial density field in these simulations is
+% sampled from a linear powerspectrum computed using the boltzman code \texttt{classylss} \citep{classylss}. For a known $G(k)$ at a cosmology, we can estimate the $P_{init}(k)$
+% fast which leads to quick and accurate estimation of the halo power spectrum at a given mass threshold, $\Mth$. \todo{Figure X} compares the halo power spectrum 
+% computed directly from the simulations and the one estimated using the propagator method. The HF simulations are large enough to capture the BAO scale, albeit fluctuations,
+% while the L2 simulations are too small; therefore, our propagator method extrapolates the expected halo power spectrum to the larger scales.
+
+
+% With an estimated  $G(\Mth, k)$ for each simulation, we train a new emualtor to build a map from the cosmological parameter space to the propagator parameters, 
+% $g_0$, $g_2$, and $g_4$, following the steps discussed in \ref{sec:mf-svgp}.
+
+
+\subsection{Galaxy clustering}
+\label{sec:galaxy-clustering}
+We use the trained \hmfemu\ and \phhemu \ to model the clustering of galaxies. For the former, we interpolate
+the predicted halo mass function on a grid of halo masses with cubic splines. The \phhemu \ predicts the halo-halo 
+correlation function for mass thresholded samples, $\xi_{hh}(r; M_{th,1}, M_{th,2})$. However, to compute galaxy clustering,
+we require the correlation function $\xi_{hh}(r; M_1, M_2)$ for halos of exact masses. To obtain this, we numerically 
+differentiate the threshold-based correlation function, $\xi_{hh}(r; M_{\mathrm{th},1}, M_{\mathrm{th},2})$, 
+with respect to both $M_{\mathrm{th},1}$ and $M_{\mathrm{th},2}$. This yields the correlation function for narrow 
+mass bins, which we then convert into the halo power spectrum, $P_{hh}(k; M_1, M_2)$, using a Hankel transform 
+implemented via the \texttt{mcfit} package. This approach provides an alias-free estimate of the power spectrum, 
+suitable for small-scale analysis
+
+
+Instead of populating halos in a simulation box, we model the galaxy distribution by applying a desired Halo Occupation 
+Distribution (HOD) model directly to the predicted halo clustering, $P_{hh}(k; M_1, M_2)$, in post-processing—an approach 
+previously adopted in DarkEmulator (CITE). The resulting galaxy power spectrum, $P_{gg}(k)$, is given by:
+
+\begin{equation}
+    P_{gg}(k) = P_{gg}^{1h}(k) + P_{gg}^{2h}(k)
+\end{equation}
+with the 1-halo and 2-halo terms defined as:
+\begin{eqnarray}
+    \label{eq:HOD}
+    P_{gg}^{1h}(k) &=& \frac{1}{\bar{n}_g^2} \int dM\, \frac{dn_h}{dM} \left[ 2 \langle N_s \rangle(M)\, \tilde{u}_s(k; M) +  \langle N_s \rangle(M)\,^2 \right] \\ \label{eq:1-halo}
+    P_{gg}^{2h}(k) &=& \frac{1}{\bar{n}_g^2} \int dM\, \frac{dn_h}{dM} \left[ \langle N_c \rangle(M)\, + \langle N_s \rangle(M)\, \tilde{u}_s(k; M) \right] \\
+                    &=&   \int dM^{\prime}\, \frac{dn_h}{dM^{\prime}} \left[ \langle N_c \rangle(M^{\prime})\, + \langle N_s \rangle(M^{\prime})\, \tilde{u}_s(k; M^{\prime}) \right] P_{hh}(k; M^{\prime}, M) \nonumber
+\end{eqnarray}
+
+Here, $\hmf$ and $P_{hh}(k; M’, M)$ are estimated using \hmfemu\ and \phhemu, respectively. The mean
+occupation numbers of satellite and central galaxies are denoted by $\langle N_s \rangle(M)$ and 
+$\langle N_c \rangle(M)$. By default, we adopt the standard HOD model of (zheng2005) to define these:
+\begin{eqnarray}
+    \langle N_c \rangle(M) &=& \frac{1}{2} \left[ 1 + \mathrm{erf}\left(\frac{\log_{10}(M) - \log_{10}(M_0)}{\sigma_{\log M}}\right)\right] \\
+    \langle N_s \rangle(M) &=& \langle N_c \rangle(M) \left(\frac{M - \kappa M_{min}}{M_1}\right)^{\alpha}\\
+\end{eqnarray}
+
+Alternative HOD models can be used as long as the occupation statistics depend only on the host halo mass. We defer extension to other
+empirically motivated models such as those of (Boryana+) for emission-line galaxies and (Hasti+) for Lyman-$\alpha$ emitters to a future work.
+
+In the 1-halo term (Eq.~\ref{eq:1-halo}), $\tilde{u}_s(k; M)$ is the Fourier transform of the satellite galaxy distribution 
+profile within host halos. We assume a Navarro-Frenk-White (NFW) profile \citep{navarro1997universal}, with the concentration 
+parameter determined using the mass-concentration relation from the \texttt{colossus} package \citep{colossus}.
+
+
+Finally, the galaxy two-point correlation function, $\xi_{gg}(r)$, is obtained by applying a Hankel transform 
+to $P_{gg}(k)$, again using \texttt{mcfit} \citep{mcfit}. Table~X reports the computational cost of each component 
+in the galaxy-clustering pipeline, step by step, measured on a Ryzen 5 3600 CPU (6 cores / 12 threads).
+
+
+
+
+
+\section{Cross Validation Error}
+\label{sec:results_cross_validation}
+
+We assess the performance of our emulator using Leave-One-Out Cross-Validation (LOOCV) on the high-fidelity (HF) 
+simulation suite. The multifidelity SVGP emulator is trained using the complete set of low-fidelity (L2 and HF) 
+simulations. The model then predicts the halo mass function and galaxy clustering observables, 
+$\xi_{gg}(r)$ and $P_{gg}(k)$, for the HF simulation that is held out during training.
+
+\subsection{LOOCV for Halo Mass Function}
+\label{sec:hmf-loocv}
+We evaluate the \hmfemu \ emualtor described in section \ref{sec:halo-mass-function} at each redshift
+separately. Figure~\ref{fig:hmf-loocv} presents the LOOCV error for the halo mass function at $z = 2.5$,
+a representive redshift for studying Lyman-alpha emitters observed with HETDEX. 
+The emulator achieves a median error of 5-15 \% within the mass range of $M_h = 10^{11} - 10^{12.5} , \Msun$.
+This mass range is particularly relevant for Lyman-alpha emitters (LAEs) at $z\sim2-3$. The aleatoric uncertainty
+learned by the emulator effectively captures the emulation error across most cosmologies, as shown in
+the right panel of Figure~\ref{fig:hmf-loocv}. However, a few cosmologies with extreme parameters
+exhibit slightly large deviation in the predicted mean function and underestimated uncertainties.
+For those small subset of cosmologies, the LOOCV error increases at the high-mass end ($M_h > 10^{12} , \Msun$). 
+We attribute this to the limited volume of the LF simulations, which have a box size of 
+$L_{\mathrm{box}} = 250 , \mathrm{cMpc}/h$, in contrast to the $L_{\mathrm{box}} = 1000 , \mathrm{cMpc}/h$ 
+used in the HF suite. The smaller volume leads to increased cosmic variance, 
+particularly for rare massive halos. These massive halos are more present at lower redshifts; therefore, 
+we choose different upper mass limits for $z\leq 1.0$, $\log_{10}(M/\Msun) < 13.5$. We examine the LOOCV 
+performance of the halo mass function emulator at all redshifts studied in this work. A representive 
+sample shown on Figure~\ref{fig:hmf-loocv_all-zs}, illustrates the better accuracy achieved at lower redshifts,
+i.e. LOOCV less than 4\% up $z=0$. The inferred aleatoric uncertainty consistently 
+captures the emulation error across all redshifts.
+
+ A more accurate halo mass function emualtion at high-mass end can be achieved by incorporating L1 
+ simulations from \texttt{Goku} suite, however; since this tier does not have sufficient resolution
+ to resolve halos below $M_h < 10^{12} , \Msun$, we have not included them in the current version of \hmfemu.
+ We postpone this to a future work.
+
+    
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/hmf_loocv_het_2gp.pdf}
+\caption{Leave-one-out cross-validation error on the emulated halo mass function at $z=2.5$ tested on
+all HF cosmologies. The top panel comapres the simulated halo mass fucntion with the median and uncertainty prediction
+from our heteroscedastic enulator. The median error is about 5-15\%  with increased error towards the high-mass end.
+The right panel shows our emualtor proeprly charaterizes the uncertainty in the halo mass function with a few
+exceptions for the most extreme cosmologies.}
+\label{fig:hmf-loocv}
+\end{figure}
+
+\begin{figure}[]
+\centering
+\begin{subfigure}{0.6\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/hmf_loocv_het_2gp_all-zs_err.pdf}
+  \caption{Absolute error}
+  \label{fig:hmf-loocv_all-zs_err}
+\end{subfigure}\hfill
+\begin{subfigure}{0.4\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/hmf_loocv_het_2gp_all-zs_rel_err.pdf}
+  \caption{Uncertainty calibration}
+  \label{fig:hmf-loocv_all-zs_rel_err}
+\end{subfigure}
+\caption{The LOOCV error for the \hmfemu at 4 representive redshift bins among the full set. 
+\textbf{a.} The emualtor's errror is significantly lower at lower redshifts where the L2 simulations 
+have better accuracy due to more abundant halos, look at the comparison on Fgure \ref{fig:hmf-l2-vs-hf}.
+\textbf{b.} The learned aleatoric uncertainty properly charaterizes the emualtion error at all redshifts.}
+\label{fig:hmf-loocv_all-zs}
+\end{figure}
+
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/hmf_res_conv.png}
+\caption{Testing \hmfemu against \texttt{ASTRID} hydrodynamical simulation with 
+$400 \times$ higher resolution than the Goku simulation suite.}
+\label{fig:hmf-res-conv}
+\end{figure}
+
+
+Another important validation aspect is the emulator’s resolution convergence, since both LF and HF simulations 
+share the same numerical resolution. To assess this, we compare the \hmfemu\ prediction at the \texttt{Planck18} 
+cosmology with results from the \texttt{ASTRID} hydrodynamical simulation, which features $\sim400\times$ higher mass resolution.
+
+As shown in Figure \ref{fig:hmf-res-conv}, the emulator's prediction at $z=2.5$ agrees with ASTRID’s 
+halo mass function to within a few percent, demonstrating resolution robustness. While the ASTRID mass function 
+shows some fluctuations—likely due to its limited volume ($L_{\mathrm{box}} = 250 , \mathrm{cMpc}/h$, 
+comparable to our LF suite)—the emulator’s prediction is smoother. 
+This is due to the inclusion of large-volume HF simulations in training, as well as the application of cubic spline interpolation 
+across mass and radial bins. Together, these techniques yield more stable and physically consistent predictions across the halo mass range.
+This comparison done at \texttt{Planck18} also confirms our observation on the left panel in Figure~\ref{fig:hmf-loocv} 
+that the emulator is highly accurate for cosmologies with moderate parameter values.
+
+
+
+
+
+\subsection{LOOCV for clustering}
+\label{sec:clustering-loo}
+
+
+The halo clustering function, $\xi_{hh}(r; M > M_1, M > M_2)$, is computed over a grid of halo mass thresholds 
+$(M_1, M_2) \in [10^{11}, 10^{12.35}] , \Msun$, with a uniform logarithmic spacing of $0.05$ dex. The radial 
+separation spans $r \in [0.1, 60] , \cMpch$ and is sampled using 40 uniformly spaced bins. This results in a 
+high-dimensional output space of 14,040 entries per cosmology. 
+
+As discussed in section \ref{sec:mf-svgp}, to manage this complexity, we employ a Linear Coregionalization 
+technique that projects the full output into a 21-dimensional latent space. A separate \texttt{MF-SVGP} 
+emulator is trained for each latent component. This substantial dimensionality reduction is enabled by a 
+learnable projection matrix $\mathbf{W}$ (see Eq.~\ref{eq:lin-coreg}),which captures correlations across 
+different mass and scale bins.
+
+Figure~\ref{fig:xihh-loo} presents the median LOOCV error for the emulated halo clustering function, 
+$\xi_{hh}(M_1, M_2)$,  shown across panels ordered by increasing radial bin from left to right. For most 
+of the parameter space, the LOOCV error remains well below 10 \%. Slightly higher errors—up to 20 \% 
+are observed only at the largest separations and highest mass thresholds, where cosmic variance in the 
+LF simulations becomes more pronounced due to their limited volume. We note that on smaller scales 
+($r < 1 , \cMpch$), where the 1-halo term dominates galaxy-galaxy clustering, the contribution from 
+halo clustering to $\xi_{hh}$ becomes subdominant. In this regime, the HOD model largely governs the 
+shape of $\xi_{gg}$, effectively overriding the impact of the halo-halo correlation function.
+
+The halo clustering, $\xi_{hh}(r; M_{th_1}, M_{th_2})$, is computed on a grid of halo mass thresholds, 
+$(M_{th_1}, M_{th_2}) \in [10^{11}, 10^{12.35}] \, \Msun$ uniform log-spacing of $0.05 \ dex$ and $r \in [0.1, 50] \, \cMpch$ with 40 uniformly spaced radial bins. 
+Our \texttt{LinearCoregionalization}  technique combines the information from each this 14,040 dimensional output to map onto a 40-dimensional 
+latent space for each we train a separate \texttt{MF-SVGP} emulator. This is a huge dimensionality reduction, the information of which is encoded in
+the learnable matrix $W$ in equation~\ref{eq:lin-coreg}. Figure \ref{fig:xihh-loo} shows the LOOCV error for the halo clustering emulator,
+$\xi_{hh}(M > M_{th_1}, M > M_{th_2})$ at a fiducial mass of $M_{th_1, th_2} = 10^{11.6} \ \Msun$. The median prediction error is below 10 \% while it 
+slightly larger for a small subset of cosmologies closer to the prior edge. The insets show the LOOCV error at two fixed radial bins, but
+different halo masses. The mass-dependent LOOCV accuracy can be attributed to the cosmic variance in the smaller-box LF simulations,
+which is more significant for massive halos.
+
+The accuracy of our final emulated observables—namely, the galaxy two-point statistics $\xi_{gg}(r)$ 
+and $P_{gg}(k)$—ultimately depends on the fidelity of the underlying halo mass function and halo 
+clustering emulators. To quantify this, we perform a Leave-One-Out Cross-Validation (LOOCV) test 
+on the high-fidelity (HF) simulations, evaluating the full galaxy clustering pipeline.
+
+Fixing the Halo Occupation Distribution (HOD) parameters to a fiducial model (see TableX), we 
+compute the true and predicted galaxy power spectrum, $P_{gg}(k)$, by applying the HOD integral described in 
+Equation\ref{eq:HOD} to the directly estimated or emulated halo clustering and halo mass function. The resulting 
+LOOCV performance for $\xi_{gg}(r)$ is shown in Figure~\ref{fig:xigg-loo}. We find that the median LOOCV 
+error remains below 10\% across all scales up to $r < 50,\mathrm{cMpc}/h$. For a small subset of cosmologies 
+near the edges of the prior range, slightly larger errors in the halo mass function and halo clustering emulators
+(Figures \ref{fig:hmf-loocv} and \ref{fig:xihh-loo}) propagate into the galaxy clustering predictions.
+
+
+This test also probes the impact of numerical procedures—such as the Hankel transforms used to convert between 
+$\xi(r)$ and $P(k)$, the numerical integration of the HOD equations, and the computation of derivatives with 
+respect to mass thresholds—on the overall accuracy. For instance, the residual small-scale oscillations visible 
+in the predicted $\xi_{gg}(r)$ for a sample simulation (top panel of Figure~\ref{fig:xigg-loo}) arise from the 
+Hankel transforms assuming smooth input functions, a condition not always satisfied by the $\xi(r)$ estimated 
+from N-body simulations.
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.0\textwidth]{figures/xi_hh_loocv.pdf}
+\caption{Leave-One-Out Cross-Validation (LOOCV) error for the \phhemu,
+predicting $\xi_{hh}(r; M > M_{th_1}, M > M_{th_2})$ at $z = 2.5$. \textbf{Top panel:} Dashed and solid curves compare the predicted $\xi_{hh}(r)$
+with the underlying true clustering for a sample simulation at a fiducial halo masses of $M_{th_1, th_2} = 10^{11.6} \Msun$. \textbf{Bottom panel:}  LOOCV 
+errors for all 33 high-fidelity (HF) simulations, excluding 3 extreme cosmologies (see main text for details). The emulator achieves 
+a median accuracy of approximately 10\% across the full prior range, with slightly larger errors at the smallest and largest scales. 
+The insets highlight that the LOOCV error is lower for smaller halo masses and increases toward higher masses, primarily due 
+to cosmic variance in the smaller-box low-fidelity (LF) simulations.}
+\label{fig:xihh-loo}
+\end{figure}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.\textwidth]{figures/xi_gg_loocv.pdf}
+\caption{LOOCV error for the emulated galaxy correlation function 
+$\xi_{gg}(r)$ at $z = 2.5$ over scales $r < 60 , \mathrm{cMpc}/h$. 
+\textbf{Top panel} shows some examples of the predicted $\xi_{gg}(r)$ (dashed curves) for the left-out simulation 
+compared to the true clustering (solid curves) using a fixed fiducial HOD model (see Table~X).
+\textbf{Bottom panel} illustrates the fractional error in the LOOCV prediction for all 31 HF simulations. 
+The median LOOCV error  is below 10\% across all scales for all simulations, while the error is slightly 
+larger for simulations with cosmologies closer to the prior edge.}
+\label{fig:xigg-loo}
+\end{figure}
+
+
+
+
+\subsection{Cosmological parameter sensitivity}
+\label{sec:results_cosmo_sensitivity}
+With the validated emulator, we now investigate how the halo mass function and galaxy clustering observables respond 
+to variations in cosmological parameters. The median emulator errors are within 20\% for \hmfemu and below 10\% for 
+\xiggemu over all relevant scales ($r < 60 \cMpch$). The magnitude of most parameter responses lies within these error 
+margins.
+
+As shown in Fig.~\ref{fig:param_sensitivity_hmf}, the halo mass function $\hmf$ exhibits expected trends with 
+cosmological variations. However, interpreting the galaxy clustering statistics, $\xi_{gg}$ and $P_{gg}$ 
+(Figs.~\ref{fig:param_sensitivity_pk} and \ref{fig:param_sensitivity_xi}), requires considering both the matter 
+power spectrum response (see Yang+25, Fig.~15) and the induced changes in halo bias.
+
+Increasing $\omm$ leads to a higher abundance of halos at all masses due to a larger matter content. Likewise, 
+increasing $\As$, $\ns$, or $\alphas$ amplifies the initial density fluctuations, producing more massive halos. 
+Since the HOD parameters are fixed, this shifts the galaxy host halo population to slightly more abundant, lower-bias 
+halos, which reduces the effective galaxy bias. This bias suppression can outweigh the enhancement in the matter power 
+spectrum, yielding a net decrease in $P_{gg}$ and $\xi_{gg}$.
+
+In contrast, increasing $\numass$ or $\Nur$ suppresses small-scale structure via free-streaming, reducing both $\hmf$ 
+and the matter power spectrum. However, this also raises the effective bias of galaxies, as the host halos become rarer, 
+boosting galaxy clustering amplitudes.
+
+The effects of $\omb$, $\wzero$, and $\wa$ are more subtle. A higher $\omb$ suppresses growth due to stronger baryonic 
+pressure, modestly reducing both halo abundance and clustering. More negative $\wzero$ or positive $\wa$ accelerates 
+cosmic expansion, leading to slower growth and lower halo abundance. For fixed HOD, this also raises effective bias, 
+modestly enhancing $\xi_{gg}$ and $P_{gg}$. However, these responses approach the LOOCV error of our emulator, 
+making them harder to interpret robustly.
+
+\todo{ Maybe compare to the prametrized version, e.g. Sheth-Tormen?}
+
+
+
+
+%\subsection{Validation using mock-observed data}
+%\label{sec:results_validation_mock}
+
+%\todo{Make mock catalog using HF sims or ASTRID  while the covariance is only cosmic variance. 
+%We can test FOF vs SubFind or Rockstar here as well.}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/hmf_cosmo_sensitivity.pdf}
+    \caption{Fractional change in galaxy Halo Mass Function with respect to the cosmological parameters.
+     The HOD parameters are fixed to the fiducial values. \todo{Julian's comment: Make a simpler version of this as well.}}
+    \label{fig:param_sensitivity_hmf}
+\end{figure}
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/pk_gg_cosmo_sensitivity.pdf}
+    \caption{Fractional change in galaxy powerspectrum with respect to the cosmological parameters. The HOD parameters are fixed to the fiducial values. These variations are
+    opposite of the matter powerspectrum observed in Yang+25. This is due to opposite and stronger response in the halo mass function to the variations in the cosmology.
+    See section \ref{sec:results} for further details.}
+    \label{fig:param_sensitivity_pk}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/xi_gg_cosmo_sensitivity.pdf}
+    \caption{Fractional change in galaxy $\xi_{gg}$}
+    \label{fig:param_sensitivity_xi}
+\end{figure}
+
+
+
+\appendix
+\section{Comparison Between Halo Finders}
+To assess the impact of halo identification algorithms on the halo mass function, we compare results 
+from the Friends-of-Friends (FOF) algorithm—with a linking length of $0.2 , \ckpch$—to those obtained 
+using the \texttt{SubFind} algorithm. The latter is applied to the \texttt{ASTRID} hydrodynamical simulation, 
+which offers significantly higher mass resolution but similar box size as our low-fidelity (LF) simulations. The halo mass 
+functions produced by these two algorithms differ by approximately 10–30\%,  depending on the halo mass range. 
+These discrepancies can be effectively absorbed into the nuisance parameters of the Halo Occupation Distribution (HOD) model, 
+allowing for robust cosmological inference through marginalization over these parameters.
+
+
+
+
+
+
+\acknowledgments
+
+
+\paragraph{Note added.} 
+
+
+
+\section*{References}
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

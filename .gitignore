@@ -1,0 +1,9 @@
+## Latex ignores
+
+*.aux
+*.fdb*
+*.fls
+*.log
+*.out
+*synctex*
+*.toc
