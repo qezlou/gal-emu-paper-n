@@ -1,4 +1,4 @@
-\begin{thebibliography}{1}
+\begin{thebibliography}{10}
 
 \bibitem{yang2025matter}
 Cheng-Zong Yang, Robert~E Smith, et~al.
@@ -24,6 +24,11 @@ James {Hensman}, Nicolo {Fusi}, and Neil~D. {Lawrence}.
 Edwin~V Bonilla, Kian Chai, and Christopher Williams.
 \newblock Multi-task gaussian process prediction.
 \newblock In J.~Platt, D.~Koller, Y.~Singer, and S.~Roweis, editors, {\em Advances in Neural Information Processing Systems}, volume~20. Curran Associates, Inc., 2007.
+
+\bibitem{zheng2005theoretical}
+Zheng Zheng, Andreas~A Berlind, David~H Weinberg, Andrew~J Benson, Carlton~M Baugh, Shaun Cole, Romeel Dav{\'e}, Carlos~S Frenk, Neal Katz, and Cedric~G Lacey.
+\newblock Theoretical models of the halo occupation distribution: separating central and satellite galaxies.
+\newblock {\em The Astrophysical Journal}, 633(2):791, 2005.
 
 \bibitem{landy1993bias}
 Stephen~D Landy and Alexander~S Szalay.
