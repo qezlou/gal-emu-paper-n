@@ -292,9 +292,10 @@ with the kernel blocks defined as:
     K_{LL}(\mathbf{\theta}_{L}, \mathbf{\theta}'_{L}) &=&  K_{LF}(\mathbf{\theta}_{L}, \mathbf{\theta}'_{L}) \\
     K_{LH}(\mathbf{\theta}_{L}, \mathbf{\theta}'_{H}) &=& \rho K_{LF}(\mathbf{\theta}_{L}, \mathbf{\theta}'_{H}) \\
     K_{HL}(\mathbf{\theta}'_{H}, \mathbf{\theta}_{L}) &=& \rho K_{LF}(\mathbf{\theta}'_{H}, \mathbf{\theta}_{L}) \\
-    K_{HH}(\mathbf{\theta}'_{H}, \mathbf{\theta}'_{H}) &=& \rho^2 K_{LF}(\mathbf{\theta}'_{H}, \mathbf{\theta}_{H}) 
+    K_{HH}(\mathbf{\theta}'_{H}, \mathbf{\theta}'_{H}) &=& \rho^2 K_{LF}(\mathbf{\theta}'_{H}, \mathbf{\theta}_{H})
                                         K_{\delta}(\mathbf{\theta}'_{H}, \mathbf{\theta}'_{H})
-\end{eqnarray}
+\end{eqnarray}%
+\mfhocomment{I suspect a typo in the $K_{HH}$ block (please confirm against the code): for $f_{HF}=\rho f_{low}+\delta$ with independent $f_{low}\perp\delta$, the AR1 / Kennedy--O'Hagan covariance is a \emph{sum}, $K_{HH}=\rho^2 K_{LF}+K_\delta$, not the product $\rho^2 K_{LF}\,K_\delta$ as typeset (a product would be a different, multiplicative model and is not what emukit / the Ho et al.\ pipeline implements). Also the block arguments look slipped: it should read $K_{HH}(\theta_H,\theta'_H)=\rho^2 K_{LF}(\theta_H,\theta'_H)+K_\delta(\theta_H,\theta'_H)$, and likewise $K_{HL}(\theta_H,\theta'_L)$ to match the matrix in Eq.~\ref{eq:lin-gp-kernel}.}
 
 We choose the Radial Basis Function (RBF) kernel for both $K_{LF}$ and $K_{\delta}$. To account for varying sensitivity to 
 different cosmological parameters, we adopt an Automatic Relevance Determination (ARD) version of the RBF kernel, allowing 
@@ -422,6 +423,7 @@ Trained hyperparameters in the MF-SVGP emulator. $N_p$: dimensionality of the co
 }
 \label{tab:mf-svgp-hyperparams}
 \end{table}
+\mfhocomment{Table~\ref{tab:mf-svgp-hyperparams}: $\boldsymbol{\rho}\in\mathbb{R}^{L\times N_{out}}$ is listed with the \emph{same} shape as $\mathbf{W}$, but $\rho$ is a \emph{vector}, not an $L\times N_{out}$ matrix. In the latent-coregionalization model used here there is one $\rho$ per latent GP (one \texttt{LinearMultiFidelityKernel} per latent, each scalar), so $\boldsymbol{\rho}\in\mathbb{R}^{L}$. The $\times N_{out}$ looks like a copy-paste from the $\mathbf{W}$ row -- suggest changing to $\mathbb{R}^{L}$.}
 
 
 \section{Emulated Summary Statistics}
@@ -454,7 +456,8 @@ to biased prediction. Therefore, we include a second $\mathcal{GP}$ to model thi
 arising from cosmic variance, we include Poisson noise in each mass bin, given by
 \begin{equation}
 \Phi(M_h, \theta) = \mathcal{N}(f(\theta), \epsilon(\theta))
-\end{equation}
+\end{equation}%
+\mfhocomment{Nice construction (input-dependent noise GP = heteroscedastic GP). Two small things: (i) as written the second argument $\epsilon(\theta)$ is a variance/std drawn from a raw GP, which can go negative -- worth stating the positivity link explicitly (e.g.\ $\sigma^2=\mathrm{softplus}(\epsilon)$ or $\exp(\epsilon)$); (ii) consider citing the heteroscedastic-GP precedent (Goldberg, Williams \& Bishop 1998).}
 
 in which $f(x)$ and $\epsilon$ and seperate $\mathcal{GP}$s. No prior assumption about the uncertainty model is made.
 Through experimenttion, we find compound kernels consisting of a \texttt{Matern32} and \texttt{Mater52} for both
@@ -580,7 +583,7 @@ suitable for small-scale analysis
 Instead of populating halos in a simulation box, we model the galaxy distribution by applying a desired Halo Occupation 
 Distribution (HOD) model directly to the predicted halo clustering, $P_{hh}(k; M_1, M_2)$, in post-processing—an approach 
 previously adopted in \textsc{Dark Emulator}~\citep{dark_emulator_method}.%
-\mfhocomment{Filled the ``DarkEmulator (CITE)'' placeholder with \texttt{dark\_emulator\_method} (Nishimichi et al.\ 2019, Dark Quest~I; ApJ 884, 29; arXiv:1811.09504), which is already in the \texttt{.bib}. If you intended the HOD-on-$P_{hh}$ post-processing specifically, Kobayashi et al.\ 2020 (arXiv:2005.06122) may be the better target -- not yet in the \texttt{.bib}, let me know and I'll add it.}
+\mfhocomment{Filled the ``DarkEmulator (CITE)'' placeholder with \texttt{dark\_emulator\_method} (Nishimichi et al.\ 2019, Dark Quest~I; ApJ 884, 29; arXiv:1811.09504), which is already in the \texttt{.bib}. If you intended the HOD-on-$P_{hh}$ post-processing specifically, Kobayashi et al.\ 2020 (arXiv:2005.06122) may be the better one.}
 The resulting galaxy power spectrum, $P_{gg}(k)$, is given by:
 
 \begin{equation}
@@ -592,7 +595,12 @@ with the 1-halo and 2-halo terms defined as:
     P_{gg}^{1h}(k) &=& \frac{1}{\bar{n}_g^2} \int dM\, \frac{dn_h}{dM} \left[ 2 \langle N_s \rangle(M)\, \tilde{u}_s(k; M) +  \langle N_s \rangle(M)\,^2 \right] \\ \label{eq:1-halo}
     P_{gg}^{2h}(k) &=& \frac{1}{\bar{n}_g^2} \int dM\, \frac{dn_h}{dM} \left[ \langle N_c \rangle(M)\, + \langle N_s \rangle(M)\, \tilde{u}_s(k; M) \right] \\
                     &=&   \int dM^{\prime}\, \frac{dn_h}{dM^{\prime}} \left[ \langle N_c \rangle(M^{\prime})\, + \langle N_s \rangle(M^{\prime})\, \tilde{u}_s(k; M^{\prime}) \right] P_{hh}(k; M^{\prime}, M) \nonumber
-\end{eqnarray}
+\end{eqnarray}%
+\mfhocomment{These HOD equations look like they have a few typesetting slips -- could you check them against the code? (Standard forms collected in the review \citet{asgari2023halo}: $\bar{n}_g$ their Eq.~20; 1-halo their Eqs.~26--28; 2-halo their Eq.~16 with the discrete-tracer substitution Eq.~21 -- note our explicit $P_{hh}(k;M,M')$ is the general, un-factorized form, more general than their linear-bias Eq.~18.)
+\textbf{(1) 1-halo term:} the satellite term needs a profile factor, $\langle N_s\rangle^2\to\langle N_s\rangle^2\,\tilde{u}_s(k;M)^2$; without it the 1-halo term has no $k$-dependence and won't roll off at high $k$. The central--satellite cross term is missing a central factor: $2\langle N_s\rangle\tilde{u}_s\to 2\langle N_c\rangle\langle N_s\rangle\tilde{u}_s$. (Note: even though your $\langle N_s\rangle=\langle N_c\rangle(\dots)^\alpha$ definition below already carries one $\langle N_c\rangle$, the cross term needs the full product $\langle N_c\rangle\langle N_s\rangle$ -- i.e.\ two $\langle N_c\rangle$ factors -- so a bare $\langle N_s\rangle$ is still short one.)
+\textbf{(2) 2-halo term:} this should be a single \emph{double} integral, not two lines joined by ``='':
+$P_{gg}^{2h}=\frac{1}{\bar{n}_g^2}\int dM\,\frac{dn_h}{dM}[\langle N_c\rangle+\langle N_s\rangle\tilde{u}_s]\int dM'\,\frac{dn_h}{dM'}[\langle N_c'\rangle+\langle N_s'\rangle\tilde{u}_s']\,P_{hh}(k;M,M')$.
+\textbf{(3) Notation:} $\bar{n}_g$ is used but never defined -- worth adding $\bar{n}_g=\int dM\,(dn_h/dM)(\langle N_c\rangle+\langle N_s\rangle)$.}
 
 Here, $\hmf$ and $P_{hh}(k; M’, M)$ are estimated using \hmfemu\ and \phhemu, respectively. The mean
 occupation numbers of satellite and central galaxies are denoted by $\langle N_s \rangle(M)$ and 
