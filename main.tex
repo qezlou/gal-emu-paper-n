@@ -111,7 +111,6 @@
 
 \abstract{We present a cosmological emulator for modeling the full-shape galaxy clustering of emission 
 line galaxies across redshifts  $z = 0$ to $z = 4$,%
-\mfhocomment{$z=0$--$4$: the Goku emulator \citep{yang2025matter} is validated only to $z\le 3$ -- please confirm the upper redshift (see my fuller note in the Simulations section).}
 spanning a 10-dimensional cosmological parameter
 space: $(\Omega_m, \Omega_b, h, A_s, n_s, \alpha_s, w_0, w_a, N_{\mathrm{ur}}, m_{\nu})$. Using the 
 \texttt{Goku} simulation suite, designed with sufficient resolution to resolve host halos down to $10^{11}  
@@ -147,7 +146,7 @@ $(\wzero, \wa)$ plane jointly with massive neutrinos and a running spectral inde
 
 The next decade of Stage-IV spectroscopic and imaging surveys, DESI~\cite{desi2024_w0wa}, the Hobby--Eberly Telescope Dark Energy Experiment 
 (HETDEX)~\cite{hetdex_karl_2021}, \textit{Euclid}~\cite{euclid2025_overview}, the Nancy Grace Roman Space Telescope~\cite{roman}, the Subaru Prime 
-Focus Spectrograph~\cite{pfs}, and the Vera C.~Rubin Observatory's LSST~\cite{lsst}, will deliver galaxy maps of unprecedented 
+Focus Spectrograph~\cite{pfs}, and the Vera C.~Rubin Observatory's LSST~\cite{lsst_ivezic2019}, will deliver galaxy maps of unprecedented \mfhocomment{Citation fix: the \texttt{lsst} key here pointed to Brough et al.\ 2020, ``The Vera Rubin Observatory LSST and the Low Surface Brightness Universe'' (arXiv:2001.11067) -- a niche low-surface-brightness science white paper, not a survey-overview reference. Repointed to the canonical Rubin/LSST reference, Ivezi\'c et al.\ 2019 (ApJ 873, 111; arXiv:0805.2366), added as \texttt{lsst\_ivezic2019}. The old \texttt{lsst} entry is left in the \texttt{.bib} in case you cite the LSB paper elsewhere. Please confirm.}
 volume and depth out to $z \sim 4$. Emission-line galaxies (ELGs), selected via strong nebular features such as \Lya, [O\,\textsc{ii}], 
 and H$\alpha$, are the primary tracers of large-scale structure at cosmic noon ($z \sim 1$--$3$) for nearly all of these programmes:
 they are abundant, span a redshift baseline that brackets the onset of cosmic acceleration, and are observationally accessible to 
@@ -617,7 +616,7 @@ $\langle N_c \rangle(M)$. By default, we adopt the standard HOD model of \citet{
 
 Alternative HOD models can be used as long as the occupation statistics depend only on the host halo mass. We defer extension to other
 empirically motivated models such as those of (Boryana+)%
-\mfhocomment{Placeholder ``(Boryana+)'' for the ELG HOD -- I did not want to fabricate the key. Candidates I found: Hadzhiyska et al.\ 2021, ``The galaxy--halo connection of emission-line galaxies in IllustrisTNG'' (MNRAS 502, 3599; arXiv:2011.05331) for the modified ELG HOD form, and/or the DESI One-Percent ELG HOD with AbacusSummit (arXiv:2306.06317) for the DESI-fit version. Please confirm which you mean and I'll add it.}
+\mfhocomment{Placeholder ``(Boryana+)'' for the ELG HOD -- Candidates I found: Hadzhiyska et al.\ 2021, ``The galaxy--halo connection of emission-line galaxies in IllustrisTNG'' (MNRAS 502, 3599; arXiv:2011.05331) for the modified ELG HOD form, and/or the DESI One-Percent ELG HOD with AbacusSummit (Rocher et al.\ 2023, arXiv:2306.06319) for the DESI-fit version -- this one is \emph{already in the \texttt{.bib}} as \texttt{desi\_elg\_hod}, so you can \texttt{\textbackslash citet} it directly. Please confirm which you mean.}
 for emission-line galaxies and (Hasti+)%
 \mfhocomment{Placeholder ``(Hasti+)'' for the LAE HOD -- I could not verify a ``Hasti'' first-author LAE paper. The closest LAE-HOD reference I found is Ravi, Hadzhiyska, White, Hernquist \& Bose 2024, ``Examining Lyman-$\alpha$ emitters through MillenniumTNG'' (arXiv:2403.02414). If that is not the one you meant, could you supply the exact key?}
 for Lyman-$\alpha$ emitters to a future work.
@@ -629,8 +628,8 @@ parameter determined using the mass-concentration relation from the \texttt{colo
 
 \mfhocomment{The \texttt{mcfit} bib entry was a hallucinated citation -- it listed the author as ``Zhen Ding''. I corrected it to Yin Li (GitHub \texttt{eelregit}, ASCL 2019). Please double-check.}
 Finally, the galaxy two-point correlation function, $\xi_{gg}(r)$, is obtained by applying a Hankel transform
-to $P_{gg}(k)$, again using \texttt{mcfit} \citep{mcfit}. Table~X reports the computational cost of each component 
-in the galaxy-clustering pipeline, step by step, measured on a Ryzen 5 3600 CPU (6 cores / 12 threads).
+to $P_{gg}(k)$, again using \texttt{mcfit} \citep{mcfit}. Table~X reports the computational cost of each component
+in the galaxy-clustering pipeline, step by step, measured on a Ryzen 5 3600 CPU (6 cores / 12 threads).%
 
 
 
@@ -843,8 +842,11 @@ boosting galaxy clustering amplitudes.
 The effects of $\omb$, $\wzero$, and $\wa$ are more subtle. A higher $\omb$ suppresses growth due to stronger baryonic 
 pressure, modestly reducing both halo abundance and clustering. More negative $\wzero$ or positive $\wa$ accelerates 
 cosmic expansion, leading to slower growth and lower halo abundance. For fixed HOD, this also raises effective bias, 
-modestly enhancing $\xi_{gg}$ and $P_{gg}$. However, these responses approach the LOOCV error of our emulator, 
+modestly enhancing $\xi_{gg}$ and $P_{gg}$. However, these responses approach the LOOCV error of our emulator,
 making them harder to interpret robustly.
+\mfhocomment{Worth adding (i) a Conclusions/Summary wrapping up the emulator performance + science reach, and (ii) optionally a short Discussion (limitations, comparison to existing emulators, future work). Also: the \texttt{Validation using mock-observed data} subsection just below is commented out -- do you plan to write it for this paper, or defer it? Flagging so it doesn't get lost.}
+
+\mfhocomment{One scoping point worth a sentence in the Conclusions/Discussion: HETDEX (Ly$\alpha$ emitters, $z\sim2$--$3.5$) and DESI (\,[O\,{\sc ii}] emitters, $z\sim0.6$--$1.6$) select physically different tracers and live at different redshifts, yet we model both with a single mass-only HOD. LAEs in particular are low-bias and assembly-bias-sensitive, so a mass-only occupation is a known approximation. Suggest either (a) framing HETDEX/DESI as motivation/future targets and presenting this as a methods paper, or (b) noting that survey-specific HODs (an LAE HOD for HETDEX; the DESI [O\,{\sc ii}] ELG HOD) and validation at each survey's redshift are deferred to future work.}
 
 \todo{ Maybe compare to the prametrized version, e.g. Sheth-Tormen?}
 
@@ -900,6 +902,7 @@ allowing for robust cosmological inference through marginalization over these pa
 
 
 \acknowledgments
+\mfhocomment{MFH is supported by the Leinweber Foundation and DOE grant DE-SC0019193.}
 
 
 \paragraph{Note added.} 
