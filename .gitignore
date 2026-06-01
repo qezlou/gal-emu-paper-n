@@ -1,3 +1,6 @@
+## Notes (local only, never commit)
+notes/
+
 ## Latex ignores
 
 *.aux

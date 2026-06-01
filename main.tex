@@ -71,7 +71,8 @@
 \newcommand{\xiggemu}{\texttt{gal-corr-emu}}
 
 
-
+% newcommand for mfhocomment
+\newcommand{\mfhocomment}[1]{{\color{blue}[MFH: #1]}}
 
 \newcommand\smallfont{\fontsize{4pt}{4pt}\selectfont}
 
@@ -109,7 +110,8 @@
 
 
 \abstract{We present a cosmological emulator for modeling the full-shape galaxy clustering of emission 
-line galaxies across redshifts  $z = 0$ to $z = 4$, spanning a 10-dimensional cosmological parameter 
+line galaxies across redshifts  $z = 0$ to $z = 4$,%
+spanning a 10-dimensional cosmological parameter
 space: $(\Omega_m, \Omega_b, h, A_s, n_s, \alpha_s, w_0, w_a, N_{\mathrm{ur}}, m_{\nu})$. Using the 
 \texttt{Goku} simulation suite, designed with sufficient resolution to resolve host halos down to $10^{11}  
 \Msun$ at cosmic noon ($z \sim 2$), we train a multifidelity Stochastic Variational Gaussian Process (MF-SVGP) 
@@ -144,7 +146,7 @@ $(\wzero, \wa)$ plane jointly with massive neutrinos and a running spectral inde
 
 The next decade of Stage-IV spectroscopic and imaging surveys, DESI~\cite{desi2024_w0wa}, the Hobby--Eberly Telescope Dark Energy Experiment 
 (HETDEX)~\cite{hetdex_karl_2021}, \textit{Euclid}~\cite{euclid2025_overview}, the Nancy Grace Roman Space Telescope~\cite{roman}, the Subaru Prime 
-Focus Spectrograph~\cite{pfs}, and the Vera C.~Rubin Observatory's LSST~\cite{lsst}, will deliver galaxy maps of unprecedented 
+Focus Spectrograph~\cite{pfs}, and the Vera C.~Rubin Observatory's LSST~\cite{lsst_ivezic2019}, will deliver galaxy maps of unprecedented \mfhocomment{Citation fix: the \texttt{lsst} key here pointed to Brough et al.\ 2020, ``The Vera Rubin Observatory LSST and the Low Surface Brightness Universe'' (arXiv:2001.11067) -- a niche low-surface-brightness science white paper, not a survey-overview reference. Repointed to the canonical Rubin/LSST reference, Ivezi\'c et al.\ 2019 (ApJ 873, 111; arXiv:0805.2366), added as \texttt{lsst\_ivezic2019}. The old \texttt{lsst} entry is left in the \texttt{.bib} in case you cite the LSB paper elsewhere. Please confirm.}
 volume and depth out to $z \sim 4$. Emission-line galaxies (ELGs), selected via strong nebular features such as \Lya, [O\,\textsc{ii}], 
 and H$\alpha$, are the primary tracers of large-scale structure at cosmic noon ($z \sim 1$--$3$) for nearly all of these programmes:
 they are abundant, span a redshift baseline that brackets the onset of cosmic acceleration, and are observationally accessible to 
@@ -169,8 +171,9 @@ emission-line galaxy populations specifically, and (iii) reaches $z \sim 4$. \te
 
 Building such an emulator confronts a fundamental tension between resolution and volume. Resolving the host halos of ELGs at cosmic 
 noon, with masses extending to $\sim 10^{11}\,\Msun$, demands small particle masses, while accurately recovering clustering on BAO 
-and quasi-linear scales demands box sizes of order a Gpc. Densely sampling a 10-dimensional cosmological parameter space at fully 
-converged resolution is therefore computationally prohibitive. Multi-fidelity emulation~\cite{kennedy2000predicting, ho2021enabling}, 
+and quasi-linear scales demands box sizes of order a Gpc. Densely sampling a 10-dimensional cosmological parameter space at fully
+converged resolution is therefore computationally prohibitive. Multi-fidelity emulation~\cite{kennedy2000predicting, ho2022multifidelity, ho2023mfbox},%
+\mfhocomment{Citation fix: \texttt{ho2021enabling} actually resolved to the Ho et al.\ ``deep generative models'' paper, not the multifidelity method described here. Repointed to Ho, Bird \& Shelton 2022 (\texttt{ho2022multifidelity}; MNRAS 509, 2551; arXiv:2105.01081) and added MF-Box (Ho et al.\ 2023, \texttt{ho2023mfbox}; MNRAS 526, 2903; arXiv:2306.03144), where the LF/HF design originates. Please double-check.}
 in which many cheap low-fidelity (LF) simulations are combined with a smaller number of expensive high-fidelity (HF) runs, sidesteps 
 this by learning the LF$\to$HF correction as part of the surrogate; the \texttt{Goku} suite is structured precisely along these lines. 
 We extend this multi-fidelity approach beyond the matter power spectrum to galaxy-scale observables. Because the $\mathcal{O}(N^3)$ 
@@ -195,18 +198,20 @@ The remainder of this paper is organized as follows. Section~\ref{sec:simulation
 \section{Simulations}
 \label{sec:simulations}
 
-Goku simulation suite (\cite{yang2025matter}) cosnsists of 36 High Fidelity (HF) N-Body simulations 
+\mfhocomment{Corrected the \texttt{yang2025matter} bib entry: it was a hallucinated reference (an f(R) gravity paper by ``Yang \& Smith'' with placeholder arXiv 2501.xxxxx). It now points to the real Goku paper, Yang, Bird \& Ho 2025 (PRD 111, 083529; arXiv:2501.06296).}
+Goku simulation suite (\cite{yang2025matter}) cosnsists of 36 High Fidelity (HF) N-Body simulations
 with box sizes of $L = 1 \, \mathrm{Gpc}/h$ and $3000^3$ particles which are designed to robustly 
 sample non-linear matter density field on small and large scales. The more aboundant low fidelity
 simulations are designed to representively sample a 10-dimensional cosmological parameter space. The 2500
 Low Fidelity simulations designed in two classes of L1 and L2 explore the cosmological parameter space with different
 sampling strategies, and with different box sizes and particle numbers. The L1 tier, with box sizes 
 of $L = 1 \, \mathrm{Gpc}/h$ and $3000^3$ particles, explores the larger scales of matter clustering, 
-while the L2 tier, with box sizes of $L = 250 \, \mathrm{Mpc}/h$ and $1000^3$ particles, 
+while the L2 tier, with box sizes of $L = 250 \, \mathrm{Mpc}/h$ and $1000^3$ particles,
 focuses on the smaller scales. In this work, we use only the L2 tier for training our halo
-mass function and halo clustering emulators, as these summary statistics are more sensitive to 
-the small-scale matter distribution. The L1 tier is however used in (Yang+25) for emulating the 
-matter power spectrum.
+mass function and halo clustering emulators, as these summary statistics are more sensitive to
+the small-scale matter distribution. The L1 tier is however used in (Yang+25) for emulating the
+matter power spectrum.%
+\mfhocomment{A few suite specs look worth cross-checking against our Goku paper \citep{yang2025matter} (I verified these against the published version): (i) the LF tiers are listed with $3000^3$ (L1) and $1000^3$ (L2) particles, but the Goku LF runs use $750^3$ particles -- $3000^3$ is the HF spec, so the L1 number looks copy-pasted from the HF row. (ii) The LF count is given as 2500 here but as ``$\sim$1200'' L2 simulations in the LOOCV-for-clustering section -- worth stating the L1/L2 split and one consistent total. (iii) The abstract says $z=0$--$4$, but the Goku emulator is validated only to $z\le 3$; could you confirm the upper redshift?}
 
 The initial conditions for all simulations are sampled from the transfer function and matter power spectrum
 generated by \texttt{CLASS} at $z=99$ and evaluated at 10-dimensional cosmological parameter space. The initial dispalcements of particle postiions and velocities are 
@@ -254,7 +259,9 @@ emulator.}
 To emulate the response of the halo mass function and galaxy clustering to cosmological parameters, we construct a multifidelity Stochastic Variational 
 Gaussian Process emulator, hereafter \texttt{MF-SVGP}. This multifidelity Gaussian Process (GP) framework leverages a suite of low-fidelity (LF) simulations 
 to interpolate the response across cosmological parameter space, and subsequently uses high-fidelity (HF) simulations to correct systematic deviations in the 
-LF predictions \citep{kennedy2000predicting, ho2021enabling}. The HF correction can be modeled either linearly or non-linearly. In this work, we adopt a linear 
+LF predictions \citep{kennedy2000predicting, ho2022multifidelity, ho2023mfbox}.%
+\mfhocomment{Same citation fix as above: \texttt{ho2021enabling} $\to$ \texttt{ho2022multifidelity} + \texttt{ho2023mfbox} (the multifidelity method, not the deep-generative-models paper).}
+The HF correction can be modeled either linearly or non-linearly. In this work, we adopt a linear 
 correction, which we found to reduce overfitting and yield better performance as measured by cross-validation error.
 
 The multifidelity GP formulation can be expressed as:
@@ -287,9 +294,10 @@ with the kernel blocks defined as:
     K_{LL}(\mathbf{\theta}_{L}, \mathbf{\theta}'_{L}) &=&  K_{LF}(\mathbf{\theta}_{L}, \mathbf{\theta}'_{L}) \\
     K_{LH}(\mathbf{\theta}_{L}, \mathbf{\theta}'_{H}) &=& \rho K_{LF}(\mathbf{\theta}_{L}, \mathbf{\theta}'_{H}) \\
     K_{HL}(\mathbf{\theta}'_{H}, \mathbf{\theta}_{L}) &=& \rho K_{LF}(\mathbf{\theta}'_{H}, \mathbf{\theta}_{L}) \\
-    K_{HH}(\mathbf{\theta}'_{H}, \mathbf{\theta}'_{H}) &=& \rho^2 K_{LF}(\mathbf{\theta}'_{H}, \mathbf{\theta}_{H}) 
+    K_{HH}(\mathbf{\theta}'_{H}, \mathbf{\theta}'_{H}) &=& \rho^2 K_{LF}(\mathbf{\theta}'_{H}, \mathbf{\theta}_{H})
                                         K_{\delta}(\mathbf{\theta}'_{H}, \mathbf{\theta}'_{H})
-\end{eqnarray}
+\end{eqnarray}%
+\mfhocomment{I suspect a typo in the $K_{HH}$ block (please confirm against the code): for $f_{HF}=\rho f_{low}+\delta$ with independent $f_{low}\perp\delta$, the AR1 / Kennedy--O'Hagan covariance is a \emph{sum}, $K_{HH}=\rho^2 K_{LF}+K_\delta$, not the product $\rho^2 K_{LF}\,K_\delta$ as typeset (a product would be a different, multiplicative model and is not what emukit / the Ho et al.\ pipeline implements). Also the block arguments look slipped: it should read $K_{HH}(\theta_H,\theta'_H)=\rho^2 K_{LF}(\theta_H,\theta'_H)+K_\delta(\theta_H,\theta'_H)$, and likewise $K_{HL}(\theta_H,\theta'_L)$ to match the matrix in Eq.~\ref{eq:lin-gp-kernel}.}
 
 We choose the Radial Basis Function (RBF) kernel for both $K_{LF}$ and $K_{\delta}$. To account for varying sensitivity to 
 different cosmological parameters, we adopt an Automatic Relevance Determination (ARD) version of the RBF kernel, allowing 
@@ -417,6 +425,7 @@ Trained hyperparameters in the MF-SVGP emulator. $N_p$: dimensionality of the co
 }
 \label{tab:mf-svgp-hyperparams}
 \end{table}
+\mfhocomment{Table~\ref{tab:mf-svgp-hyperparams}: $\boldsymbol{\rho}\in\mathbb{R}^{L\times N_{out}}$ is listed with the \emph{same} shape as $\mathbf{W}$, but $\rho$ is a \emph{vector}, not an $L\times N_{out}$ matrix. In the latent-coregionalization model used here there is one $\rho$ per latent GP (one \texttt{LinearMultiFidelityKernel} per latent, each scalar), so $\boldsymbol{\rho}\in\mathbb{R}^{L}$. The $\times N_{out}$ looks like a copy-paste from the $\mathbf{W}$ row -- suggest changing to $\mathbb{R}^{L}$.}
 
 
 \section{Emulated Summary Statistics}
@@ -449,7 +458,8 @@ to biased prediction. Therefore, we include a second $\mathcal{GP}$ to model thi
 arising from cosmic variance, we include Poisson noise in each mass bin, given by
 \begin{equation}
 \Phi(M_h, \theta) = \mathcal{N}(f(\theta), \epsilon(\theta))
-\end{equation}
+\end{equation}%
+\mfhocomment{Nice construction (input-dependent noise GP = heteroscedastic GP). Two small things: (i) as written the second argument $\epsilon(\theta)$ is a variance/std drawn from a raw GP, which can go negative -- worth stating the positivity link explicitly (e.g.\ $\sigma^2=\mathrm{softplus}(\epsilon)$ or $\exp(\epsilon)$); (ii) consider citing the heteroscedastic-GP precedent (Goldberg, Williams \& Bishop 1998).}
 
 in which $f(x)$ and $\epsilon$ and seperate $\mathcal{GP}$s. No prior assumption about the uncertainty model is made.
 Through experimenttion, we find compound kernels consisting of a \texttt{Matern32} and \texttt{Mater52} for both
@@ -574,7 +584,9 @@ suitable for small-scale analysis
 
 Instead of populating halos in a simulation box, we model the galaxy distribution by applying a desired Halo Occupation 
 Distribution (HOD) model directly to the predicted halo clustering, $P_{hh}(k; M_1, M_2)$, in post-processing—an approach 
-previously adopted in DarkEmulator (CITE). The resulting galaxy power spectrum, $P_{gg}(k)$, is given by:
+previously adopted in \textsc{Dark Emulator}~\citep{dark_emulator_method}.%
+\mfhocomment{Filled the ``DarkEmulator (CITE)'' placeholder with \texttt{dark\_emulator\_method} (Nishimichi et al.\ 2019, Dark Quest~I; ApJ 884, 29; arXiv:1811.09504), which is already in the \texttt{.bib}. If you intended the HOD-on-$P_{hh}$ post-processing specifically, Kobayashi et al.\ 2020 (arXiv:2005.06122) may be the better one.}
+The resulting galaxy power spectrum, $P_{gg}(k)$, is given by:
 
 \begin{equation}
     P_{gg}(k) = P_{gg}^{1h}(k) + P_{gg}^{2h}(k)
@@ -585,27 +597,39 @@ with the 1-halo and 2-halo terms defined as:
     P_{gg}^{1h}(k) &=& \frac{1}{\bar{n}_g^2} \int dM\, \frac{dn_h}{dM} \left[ 2 \langle N_s \rangle(M)\, \tilde{u}_s(k; M) +  \langle N_s \rangle(M)\,^2 \right] \\ \label{eq:1-halo}
     P_{gg}^{2h}(k) &=& \frac{1}{\bar{n}_g^2} \int dM\, \frac{dn_h}{dM} \left[ \langle N_c \rangle(M)\, + \langle N_s \rangle(M)\, \tilde{u}_s(k; M) \right] \\
                     &=&   \int dM^{\prime}\, \frac{dn_h}{dM^{\prime}} \left[ \langle N_c \rangle(M^{\prime})\, + \langle N_s \rangle(M^{\prime})\, \tilde{u}_s(k; M^{\prime}) \right] P_{hh}(k; M^{\prime}, M) \nonumber
-\end{eqnarray}
+\end{eqnarray}%
+\mfhocomment{These HOD equations look like they have a few typesetting slips -- could you check them against the code? (Standard forms collected in the review \citet{asgari2023halo}: $\bar{n}_g$ their Eq.~20; 1-halo their Eqs.~26--28; 2-halo their Eq.~16 with the discrete-tracer substitution Eq.~21 -- note our explicit $P_{hh}(k;M,M')$ is the general, un-factorized form, more general than their linear-bias Eq.~18.)
+\textbf{(1) 1-halo term:} the satellite term needs a profile factor, $\langle N_s\rangle^2\to\langle N_s\rangle^2\,\tilde{u}_s(k;M)^2$; without it the 1-halo term has no $k$-dependence and won't roll off at high $k$. The central--satellite cross term is missing a central factor: $2\langle N_s\rangle\tilde{u}_s\to 2\langle N_c\rangle\langle N_s\rangle\tilde{u}_s$. (Note: even though your $\langle N_s\rangle=\langle N_c\rangle(\dots)^\alpha$ definition below already carries one $\langle N_c\rangle$, the cross term needs the full product $\langle N_c\rangle\langle N_s\rangle$ -- i.e.\ two $\langle N_c\rangle$ factors -- so a bare $\langle N_s\rangle$ is still short one.)
+\textbf{(2) 2-halo term:} this should be a single \emph{double} integral, not two lines joined by ``='':
+$P_{gg}^{2h}=\frac{1}{\bar{n}_g^2}\int dM\,\frac{dn_h}{dM}[\langle N_c\rangle+\langle N_s\rangle\tilde{u}_s]\int dM'\,\frac{dn_h}{dM'}[\langle N_c'\rangle+\langle N_s'\rangle\tilde{u}_s']\,P_{hh}(k;M,M')$.
+\textbf{(3) Notation:} $\bar{n}_g$ is used but never defined -- worth adding $\bar{n}_g=\int dM\,(dn_h/dM)(\langle N_c\rangle+\langle N_s\rangle)$.}
 
 Here, $\hmf$ and $P_{hh}(k; M’, M)$ are estimated using \hmfemu\ and \phhemu, respectively. The mean
 occupation numbers of satellite and central galaxies are denoted by $\langle N_s \rangle(M)$ and 
-$\langle N_c \rangle(M)$. By default, we adopt the standard HOD model of (zheng2005) to define these:
+$\langle N_c \rangle(M)$. By default, we adopt the standard HOD model of \citet{zheng2005theoretical} to define these:%
+\mfhocomment{Citation fix: the plain-text ``(zheng2005)'' here was replaced with the proper \texttt{\textbackslash citet\{zheng2005theoretical\}}.}
 \begin{eqnarray}
     \langle N_c \rangle(M) &=& \frac{1}{2} \left[ 1 + \mathrm{erf}\left(\frac{\log_{10}(M) - \log_{10}(M_0)}{\sigma_{\log M}}\right)\right] \\
     \langle N_s \rangle(M) &=& \langle N_c \rangle(M) \left(\frac{M - \kappa M_{min}}{M_1}\right)^{\alpha}\\
-\end{eqnarray}
+\end{eqnarray}%
+\mfhocomment{Minor citation suggestion: the equations as written are the Zheng 2007 5-parameter form (the $\kappa$ in the satellite cutoff $(M-\kappa M_{min})$ ties $M_0\equiv\kappa M_{min}$, a convention from the Zheng 2007 / Dark Quest lineage rather than Zheng 2005). Might be cleanest to cite \emph{both} \citet{zheng2005theoretical, zheng2007galaxy} -- 2005 for the central/satellite split, 2007 for the analytic form. One small typo regardless: the central erf threshold reads $\log_{10}(M_0)$ but should be $M_{min}$ (as written, $M_0$ also clashes with the satellite-cutoff symbol).}
 
 Alternative HOD models can be used as long as the occupation statistics depend only on the host halo mass. We defer extension to other
-empirically motivated models such as those of (Boryana+) for emission-line galaxies and (Hasti+) for Lyman-$\alpha$ emitters to a future work.
+empirically motivated models such as those of (Boryana+)%
+\mfhocomment{Placeholder ``(Boryana+)'' for the ELG HOD -- Candidates I found: Hadzhiyska et al.\ 2021, ``The galaxy--halo connection of emission-line galaxies in IllustrisTNG'' (MNRAS 502, 3599; arXiv:2011.05331) for the modified ELG HOD form, and/or the DESI One-Percent ELG HOD with AbacusSummit (Rocher et al.\ 2023, arXiv:2306.06319) for the DESI-fit version -- this one is \emph{already in the \texttt{.bib}} as \texttt{desi\_elg\_hod}, so you can \texttt{\textbackslash citet} it directly. Please confirm which you mean.}
+for emission-line galaxies and (Hasti+)%
+\mfhocomment{Placeholder ``(Hasti+)'' for the LAE HOD -- I could not verify a ``Hasti'' first-author LAE paper. The closest LAE-HOD reference I found is Ravi, Hadzhiyska, White, Hernquist \& Bose 2024, ``Examining Lyman-$\alpha$ emitters through MillenniumTNG'' (arXiv:2403.02414). If that is not the one you meant, could you supply the exact key?}
+for Lyman-$\alpha$ emitters to a future work.
 
 In the 1-halo term (Eq.~\ref{eq:1-halo}), $\tilde{u}_s(k; M)$ is the Fourier transform of the satellite galaxy distribution 
 profile within host halos. We assume a Navarro-Frenk-White (NFW) profile \citep{navarro1997universal}, with the concentration 
 parameter determined using the mass-concentration relation from the \texttt{colossus} package \citep{colossus}.
 
 
-Finally, the galaxy two-point correlation function, $\xi_{gg}(r)$, is obtained by applying a Hankel transform 
-to $P_{gg}(k)$, again using \texttt{mcfit} \citep{mcfit}. Table~X reports the computational cost of each component 
-in the galaxy-clustering pipeline, step by step, measured on a Ryzen 5 3600 CPU (6 cores / 12 threads).
+\mfhocomment{The \texttt{mcfit} bib entry was a hallucinated citation -- it listed the author as ``Zhen Ding''. I corrected it to Yin Li (GitHub \texttt{eelregit}, ASCL 2019). Please double-check.}
+Finally, the galaxy two-point correlation function, $\xi_{gg}(r)$, is obtained by applying a Hankel transform
+to $P_{gg}(k)$, again using \texttt{mcfit} \citep{mcfit}. Table~X reports the computational cost of each component
+in the galaxy-clustering pipeline, step by step, measured on a Ryzen 5 3600 CPU (6 cores / 12 threads).%
 
 
 
@@ -732,9 +756,10 @@ shape of $\xi_{gg}$, effectively overriding the impact of the halo-halo correlat
 
 The halo clustering, $\xi_{hh}(r; M_{th_1}, M_{th_2})$, is computed on a grid of halo mass thresholds, 
 $(M_{th_1}, M_{th_2}) \in [10^{11}, 10^{12.35}] \, \Msun$ uniform log-spacing of $0.05 \ dex$ and $r \in [0.1, 50] \, \cMpch$ with 40 uniformly spaced radial bins. 
-Our \texttt{LinearCoregionalization}  technique combines the information from each this 14,040 dimensional output to map onto a 40-dimensional 
+Our \texttt{LinearCoregionalization}  technique combines the information from each this 14,040 dimensional output to map onto a 40-dimensional
 latent space for each we train a separate \texttt{MF-SVGP} emulator. This is a huge dimensionality reduction, the information of which is encoded in
-the learnable matrix $W$ in equation~\ref{eq:lin-coreg}. Figure \ref{fig:xihh-loo} shows the LOOCV error for the halo clustering emulator,
+the learnable matrix $W$ in equation~\ref{eq:lin-coreg}.%
+\mfhocomment{Internal-consistency check on the $\xi_{hh}$ clustering-emulator grid -- the numbers currently disagree across sections, so a reader can't tell which grid was actually used: \textbf{(a) output dimension:} the small-scales subsection (Sec.~\ref{sec:mf-svgp} region) quotes \emph{2730} ($26$ radial $\times$ $105$ mass-pairs, from $14$ thresholds in $[10^{11},10^{15}]\,M_\odot/h$ at $0.1$ dex, $r\in(0.2,50)$), whereas here it's \emph{14{,}040} ($40$ radial bins, $[10^{11},10^{12.35}]$ at $0.05$ dex). (These tuples don't even self-close within a section: ``$14$ bins at $0.1$ dex'' spans only $\sim 1.3$ dex, i.e.\ up to $\sim 10^{12.3}$, not $10^{15}$ -- so the $[10^{11},10^{15}]$ range is likely the typo, and $\sim 10^{12.3}$ happens to match the range used here; likewise $14{,}040=40\times 351$ implies $26$ thresholds, i.e.\ up to $\sim 10^{12.25}$, not $10^{12.35}$. Worth making the mass-range, threshold count, dex spacing, and output dim mutually consistent.) \textbf{(b) latent dimension:} $L=21$ in the paragraph just above vs $L=40$ here (and $L=40$ in the small-scales subsection). \textbf{(c) radial range:} $r\in[0.1,60]$ above vs $[0.1,50]$ here vs $(0.2,50)$ earlier. Also the two paragraphs in this subsection read as near-duplicates that drifted apart -- suggest merging them and stating a single grid / single $L$ consistently.} Figure \ref{fig:xihh-loo} shows the LOOCV error for the halo clustering emulator,
 $\xi_{hh}(M > M_{th_1}, M > M_{th_2})$ at a fiducial mass of $M_{th_1, th_2} = 10^{11.6} \ \Msun$. The median prediction error is below 10 \% while it 
 slightly larger for a small subset of cosmologies closer to the prior edge. The insets show the LOOCV error at two fixed radial bins, but
 different halo masses. The mass-dependent LOOCV accuracy can be attributed to the cosmic variance in the smaller-box LF simulations,
@@ -817,8 +842,11 @@ boosting galaxy clustering amplitudes.
 The effects of $\omb$, $\wzero$, and $\wa$ are more subtle. A higher $\omb$ suppresses growth due to stronger baryonic 
 pressure, modestly reducing both halo abundance and clustering. More negative $\wzero$ or positive $\wa$ accelerates 
 cosmic expansion, leading to slower growth and lower halo abundance. For fixed HOD, this also raises effective bias, 
-modestly enhancing $\xi_{gg}$ and $P_{gg}$. However, these responses approach the LOOCV error of our emulator, 
+modestly enhancing $\xi_{gg}$ and $P_{gg}$. However, these responses approach the LOOCV error of our emulator,
 making them harder to interpret robustly.
+\mfhocomment{Worth adding (i) a Conclusions/Summary wrapping up the emulator performance + science reach, and (ii) optionally a short Discussion (limitations, comparison to existing emulators, future work). Also: the \texttt{Validation using mock-observed data} subsection just below is commented out -- do you plan to write it for this paper, or defer it? Flagging so it doesn't get lost.}
+
+\mfhocomment{One scoping point worth a sentence in the Conclusions/Discussion: HETDEX (Ly$\alpha$ emitters, $z\sim2$--$3.5$) and DESI (\,[O\,{\sc ii}] emitters, $z\sim0.6$--$1.6$) select physically different tracers and live at different redshifts, yet we model both with a single mass-only HOD. LAEs in particular are low-bias and assembly-bias-sensitive, so a mass-only occupation is a known approximation. Suggest either (a) framing HETDEX/DESI as motivation/future targets and presenting this as a methods paper, or (b) noting that survey-specific HODs (an LAE HOD for HETDEX; the DESI [O\,{\sc ii}] ELG HOD) and validation at each survey's redshift are deferred to future work.}
 
 \todo{ Maybe compare to the prametrized version, e.g. Sheth-Tormen?}
 
@@ -874,6 +902,7 @@ allowing for robust cosmological inference through marginalization over these pa
 
 
 \acknowledgments
+\mfhocomment{MFH is supported by the Leinweber Foundation and DOE grant DE-SC0019193.}
 
 
 \paragraph{Note added.} 
